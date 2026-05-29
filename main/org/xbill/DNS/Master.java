@@ -327,7 +327,20 @@ _nextRecord() throws IOException {
 				File newfile;
 				if (file != null) {
 					String parent = file.getParent();
-					newfile = new File(parent, filename);
+					File tempFile = new File(parent, filename);
+					// Canonicalize paths to prevent directory traversal
+					try {
+						File canonicalParent = new File(parent).getCanonicalFile();
+						File canonicalInclude = tempFile.getCanonicalFile();
+						// Verify included file is within parent directory
+						if (!canonicalInclude.getPath().startsWith(canonicalParent.getPath() + File.separator) &&
+						    !canonicalInclude.equals(canonicalParent)) {
+							throw st.exception("$INCLUDE path traversal attempt: " + filename);
+						}
+						newfile = canonicalInclude;
+					} catch (IOException e) {
+						throw st.exception("Cannot resolve $INCLUDE path: " + filename);
+					}
 				} else {
 					newfile = new File(filename);
 				}
