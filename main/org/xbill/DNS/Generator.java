@@ -14,6 +14,9 @@ import java.util.List;
 
 public class Generator {
 
+/** The default maximum number of records that can be generated. */
+public static final long DEFAULT_MAX_GENERATED_RECORDS = 65535;
+
 /** The start of the range. */
 public long start;
 
@@ -81,6 +84,16 @@ Generator(long start, long end, long step, String namePattern,
 	if (!supportedType(type))
 		throw new IllegalArgumentException("unsupported type");
 	DClass.check(dclass);
+
+	// Prevent unbounded expansion (CWE-400)
+	long maxRecords = Options.intValue("generate_range_limit");
+	if (maxRecords <= 0)
+		maxRecords = DEFAULT_MAX_GENERATED_RECORDS;
+	long numRecords = ((end - start) / step) + 1;
+	if (numRecords > maxRecords)
+		throw new IllegalArgumentException
+				("$GENERATE range too large: " + numRecords +
+				 " records exceeds limit of " + maxRecords);
 
 	this.start = start;
 	this.end = end;
