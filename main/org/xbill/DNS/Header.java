@@ -3,7 +3,7 @@
 package org.xbill.DNS;
 
 import java.io.IOException;
-import java.util.Random;
+import java.security.SecureRandom;
 
 /**
  * A DNS message header
@@ -14,11 +14,11 @@ import java.util.Random;
 
 public class Header implements Cloneable {
 
-private int id; 
+private int id;
 private int flags;
 private int [] counts;
 
-private static Random random = new Random();
+private static SecureRandom random = new SecureRandom();
 
 /** The length of a DNS Header in wire format. */
 public static final int LENGTH = 12;
